@@ -149,15 +149,10 @@ on_icon_theme_changed (StSettings     *settings,
                        GParamSpec     *pspec,
                        StTextureCache *cache)
 {
-  g_autofree gchar *theme = NULL;
-
   g_cancellable_cancel (cache->priv->cancellable);
   g_cancellable_reset (cache->priv->cancellable);
 
   st_texture_cache_evict_icons (cache);
-
-  g_object_get (settings, "gtk-icon-theme", &theme, NULL);
-  gtk_icon_theme_set_custom_theme (cache->priv->icon_theme, theme);
 
   g_signal_emit (cache, signals[ICON_THEME_CHANGED], 0);
 }
@@ -178,7 +173,7 @@ st_texture_cache_init (StTextureCache *self)
 
   self->priv = g_new0 (StTextureCachePrivate, 1);
 
-  self->priv->icon_theme = gtk_icon_theme_new ();
+  self->priv->icon_theme = g_object_ref (gtk_icon_theme_get_default ());
   g_signal_connect (self->priv->icon_theme, "changed",
                     G_CALLBACK (on_gtk_icon_theme_changed), self);
 
